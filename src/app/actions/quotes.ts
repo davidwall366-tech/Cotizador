@@ -7,7 +7,7 @@ import { auth } from "@/auth";
 import { requireAdminForAction } from "@/lib/admin-guard";
 import { computeQuoteTotals, itemValid, type QuoteItemInput } from "@/lib/pricing";
 import { getTarifas } from "@/lib/tarifas";
-import { ZodError } from "zod";
+import { toActionResult, UserFacingError, type ActionResult } from "@/lib/action-result";
 import { quoteFormSchema, type QuoteFormInput } from "@/lib/quote-schema";
 import { autoExportQuoteToDropbox, notifyEstadoChange } from "@/app/actions/integrations";
 import { normalize } from "@/lib/text-normalize";
@@ -60,33 +60,19 @@ function toItemInputs(items: QuoteFormInput["items"]): QuoteItemInput[] {
 
 function validateBusinessRules(input: QuoteFormInput) {
   if (!input.items.every((it) => itemValid(it as QuoteItemInput))) {
-    throw new Error("Todos los ítems deben tener datos válidos.");
+    throw new UserFacingError("Todos los ítems deben tener datos válidos.");
   }
 }
 
-/**
- * Server Actions only forward a plain `Error`'s message to the client in
- * production — a raw ZodError comes through as Next's generic "Server
- * Components render" message, with the real reason hidden. Converting it
- * to a plain Error here is what lets QuoteForm's catch block show the
- * actual problem (e.g. "Correo inválido") instead of that dead end.
- */
-function parseQuoteInput(raw: QuoteFormInput): QuoteFormInput {
-  try {
-    return quoteFormSchema.parse(raw);
-  } catch (err) {
-    if (err instanceof ZodError) {
-      throw new Error(err.issues[0]?.message || "Los datos de la cotización no son válidos.");
-    }
-    throw err;
-  }
+export async function createQuote(raw: QuoteFormInput): Promise<ActionResult<{ id: string }>> {
+  return toActionResult(() => createQuoteOrThrow(raw));
 }
 
-export async function createQuote(raw: QuoteFormInput): Promise<{ id: string }> {
+async function createQuoteOrThrow(raw: QuoteFormInput): Promise<{ id: string }> {
   const session = await auth();
-  if (!session?.user) throw new Error("No autenticado.");
+  if (!session?.user) throw new UserFacingError("Tu sesión expiró. Vuelve a ingresar.");
 
-  const input = parseQuoteInput(raw);
+  const input = quoteFormSchema.parse(raw);
   validateBusinessRules(input);
 
   // The "N° de cotización" field is locked to non-admins in the UI; enforce
@@ -158,11 +144,15 @@ export async function createQuote(raw: QuoteFormInput): Promise<{ id: string }> 
   return { id: quote.id };
 }
 
-export async function updateQuote(id: string, raw: QuoteFormInput): Promise<{ id: string }> {
-  const session = await auth();
-  if (!session?.user) throw new Error("No autenticado.");
+export async function updateQuote(id: string, raw: QuoteFormInput): Promise<ActionResult<{ id: string }>> {
+  return toActionResult(() => updateQuoteOrThrow(id, raw));
+}
 
-  const input = parseQuoteInput(raw);
+async function updateQuoteOrThrow(id: string, raw: QuoteFormInput): Promise<{ id: string }> {
+  const session = await auth();
+  if (!session?.user) throw new UserFacingError("Tu sesión expiró. Vuelve a ingresar.");
+
+  const input = quoteFormSchema.parse(raw);
   validateBusinessRules(input);
 
   // Same server-side lock as createQuote: only an admin may change the
@@ -175,7 +165,7 @@ export async function updateQuote(id: string, raw: QuoteFormInput): Promise<{ id
       where: { id },
       select: { numero: true, descuentoPct: true, montoCerrado: true },
     });
-    if (!existing) throw new Error("Cotización no encontrada.");
+    if (!existing) throw new UserFacingError("Cotización no encontrada.");
     numero = existing.numero;
     descuentoPct = existing.descuentoPct;
     montoCerrado = existing.montoCerrado;
@@ -233,7 +223,7 @@ export async function updateQuote(id: string, raw: QuoteFormInput): Promise<{ id
             cajonCantidad: it.cajonCantidad ?? 1,
             cajonDesc: it.cajonDesc,
             ventaPrecio: Math.round(it.ventaPrecio ?? 0),
-          ventaDescuentoPct: it.ventaDescuentoPct ?? 0,
+            ventaDescuentoPct: it.ventaDescuentoPct ?? 0,
             vehiculos: it.vehiculos
               ? { create: it.vehiculos.map((v) => ({ largo: v.largo, ancho: v.ancho, alto: v.alto })) }
               : undefined,

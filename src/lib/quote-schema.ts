@@ -37,7 +37,10 @@ export const quoteFormSchema = z.object({
   mostrarDireccion: z.boolean().optional().default(false),
   clienteTelefono: z.string().optional().default(""),
   mostrarTelefono: z.boolean().optional().default(false),
-  correo: z.string().email("Correo inválido"),
+  correo: z
+    .string()
+    .trim()
+    .email("El correo del cliente no es válido. Deja uno solo; los demás van en «Correos adicionales»."),
   correosAdicionales: z
     .string()
     .optional()

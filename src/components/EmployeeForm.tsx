@@ -50,10 +50,13 @@ export default function EmployeeForm({
     setError(null);
     startTransition(async () => {
       try {
-        if (mode === "edit" && employeeId) {
-          await updateEmployee(employeeId, { nombre, email, role, active, password });
-        } else {
-          await createEmployee({ nombre, email, password, role });
+        const result =
+          mode === "edit" && employeeId
+            ? await updateEmployee(employeeId, { nombre, email, role, active, password })
+            : await createEmployee({ nombre, email, password, role });
+        if (result.error !== undefined) {
+          setError(result.error);
+          return;
         }
         router.push("/empleados");
       } catch (e) {

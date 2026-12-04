@@ -89,16 +89,22 @@ export default function QuoteForm({
   // Only container sales: no voyage, so no route/viaje N°/zarpe/delivery date.
   const soloVenta = itemsEfectivos.length > 0 && itemsEfectivos.every((it) => it.tipo === "venta_contenedor");
 
+  // Loose pre-check so a malformed address is flagged here, before saving;
+  // the server schema remains the real gate.
+  const correoValido = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(form.correo.trim());
+
   const cannotSave =
     !form.cliente ||
-    !form.correo ||
+    !correoValido ||
     (!soloVenta && !form.viajeN.trim()) ||
     itemsEfectivos.length === 0 ||
     !itemsEfectivos.every((it) => itemValid(itemStateToInput(it)));
 
   const faltantes: string[] = [];
   if (!form.cliente) faltantes.push("el nombre del cliente");
-  if (!form.correo) faltantes.push("el correo");
+  if (!form.correo.trim()) faltantes.push("el correo");
+  else if (!correoValido)
+    faltantes.push("un correo válido (uno solo; los demás van en «Correos adicionales», separados por coma)");
   if (!soloVenta && !form.viajeN.trim()) faltantes.push("el N° de viaje");
   itemsEfectivos.forEach((it, i) => {
     if (itemValid(itemStateToInput(it))) return;
@@ -121,6 +127,10 @@ export default function QuoteForm({
           mode === "edit" && quoteId
             ? await updateQuote(quoteId, payload)
             : await createQuote(payload);
+        if (result.error !== undefined) {
+          setError(result.error);
+          return;
+        }
         router.push(`/cotizaciones/${result.id}`);
       } catch (e) {
         setError(e instanceof Error ? e.message : "No se pudo guardar la cotización.");
