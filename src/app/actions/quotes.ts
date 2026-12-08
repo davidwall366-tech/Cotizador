@@ -22,6 +22,9 @@ import { normalize } from "@/lib/text-normalize";
 export async function checkClienteEnCurso(
   cliente: string
 ): Promise<{ numero: number; estado: string }[]> {
+  const session = await auth();
+  if (!session?.user) return [];
+
   const needle = normalize(cliente.trim());
   if (!needle) return [];
 

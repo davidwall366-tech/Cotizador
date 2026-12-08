@@ -219,3 +219,30 @@ export async function sendExpirationClientNoticeEmail(
         `Atentamente,\nNaviera GV S.A. · +56 9 7519 4982`,
   });
 }
+
+export interface SendPasswordResetInput {
+  to: string;
+  nombre: string;
+  url: string;
+  minutos: number;
+}
+
+export async function sendPasswordResetEmail(input: SendPasswordResetInput): Promise<void> {
+  if (!isGmailConfigured()) {
+    throw new Error("Gmail no está configurado (faltan GMAIL_USER / GMAIL_APP_PASSWORD).");
+  }
+
+  const transport = getTransport();
+  await transport.sendMail({
+    from: `"Naviera GV" <${process.env.GMAIL_USER}>`,
+    to: input.to,
+    subject: "Restablecer tu contraseña — Cotizador Naviera GV",
+    text:
+      `Hola ${input.nombre},\n\n` +
+      `Recibimos una solicitud para restablecer tu contraseña del Cotizador. Abre este enlace para ` +
+      `crear una nueva (vale por ${input.minutos} minutos y sirve una sola vez):\n\n` +
+      `${input.url}\n\n` +
+      `Si no lo pediste, ignora este correo: tu contraseña no cambia.\n\n` +
+      `Cotizador Naviera GV`,
+  });
+}

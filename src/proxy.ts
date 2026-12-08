@@ -8,7 +8,10 @@ export default auth((req) => {
   // which has no session cookie — it gates access with its own signed token.
   const isPrintRoute = req.nextUrl.pathname.startsWith("/imprimir/");
 
-  if (isPrintRoute) return;
+  // Password recovery is for people who can't sign in.
+  const isRecoveryPage = req.nextUrl.pathname === "/recuperar" || req.nextUrl.pathname === "/restablecer";
+
+  if (isPrintRoute || isRecoveryPage) return;
 
   if (!isLoggedIn && !isLoginPage) {
     const loginUrl = new URL("/login", req.nextUrl.origin);

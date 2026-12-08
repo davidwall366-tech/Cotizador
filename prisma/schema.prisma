@@ -27,6 +27,8 @@ model User {
   email        String?  @unique
   role         Role     @default(EMPLEADO)
   active       Boolean  @default(true)
+  // Last "forgot my password" email, to space them out.
+  resetSolicitadoEn DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

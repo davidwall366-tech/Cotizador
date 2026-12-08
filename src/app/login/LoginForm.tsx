@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -77,6 +78,9 @@ export default function LoginForm() {
       >
         {loading ? "Ingresando..." : "Entrar"}
       </button>
+      <Link href="/recuperar" className="text-xs font-semibold text-[#1f6fb8] text-center">
+        ¿Olvidaste tu contraseña?
+      </Link>
       <div className="text-xs text-[#c2cad3] text-center mt-0.5">
         Uso interno — Naviera GV S.A.
       </div>
