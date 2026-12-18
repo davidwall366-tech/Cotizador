@@ -13,6 +13,7 @@ import {
 import { checkClienteEnCurso, createQuote, updateQuote } from "@/app/actions/quotes";
 import { formatRut } from "@/lib/rut";
 import { ESTADO_COLORS } from "@/lib/quote-view";
+import MoneyInput from "@/components/MoneyInput";
 import ItemCard from "./ItemCard";
 import { blankItemState, type QuoteFormState } from "./types";
 import { formStateToPayload, itemStateToInput } from "./convert";
@@ -313,12 +314,9 @@ export default function QuoteForm({
           </div>
           <div>
             <label className={lblStyle}>Monto cerrado ($)</label>
-            <input
-              type="number"
-              min={0}
-              step={1000}
+            <MoneyInput
               value={form.montoCerrado}
-              onChange={(e) => patchForm({ montoCerrado: e.target.value })}
+              onValueChange={(v) => patchForm({ montoCerrado: v })}
               disabled={!isAdmin}
               readOnly={!isAdmin}
               placeholder="0"

@@ -1,6 +1,7 @@
 "use client";
 
 import { TIPOS_META, TIPO_ORDER, fmtCLP, type Direccion, type Tarifas } from "@/lib/pricing";
+import MoneyInput from "@/components/MoneyInput";
 import { itemStateToInput } from "./convert";
 import { computeLineas } from "@/lib/pricing";
 import type { ItemState } from "./types";
@@ -206,13 +207,10 @@ export default function ItemCard({
           </div>
           <div>
             <label className={lblStyle}>Embalaje (costo aproximado)</label>
-            <input
-              type="number"
-              min={0}
-              step={1000}
+            <MoneyInput
               value={item.embalajeCosto}
-              onChange={(e) => onChange({ embalajeCosto: e.target.value })}
-              placeholder="Ej: 30000"
+              onValueChange={(v) => onChange({ embalajeCosto: v })}
+              placeholder="Ej: 30.000"
               className={inputStyle}
             />
           </div>
@@ -242,13 +240,10 @@ export default function ItemCard({
           </div>
           <div>
             <label className={lblStyle}>Monto cerrado ($)</label>
-            <input
-              type="number"
-              min={0}
-              step={1000}
+            <MoneyInput
               value={item.ventaPrecio}
-              onChange={(e) => onChange({ ventaPrecio: e.target.value })}
-              placeholder="Ej: 2500000"
+              onValueChange={(v) => onChange({ ventaPrecio: v })}
+              placeholder="Ej: 2.500.000"
               className={inputStyle}
             />
           </div>
