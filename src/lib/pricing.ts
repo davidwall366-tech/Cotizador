@@ -585,9 +585,9 @@ export function introForTipos(tiposPresentes: TipoItem[]): string {
 /**
  * Las cotizaciones creadas antes de esta fecha se numeraron 1–5, 7, 8, 9 (saltaban el 6).
  * Se siguen mostrando así para no alterar lo que ya se envió; las nuevas van 1–8 seguidas.
- * (2026-12-18 18:40, hora de Chile)
+ * (2026-12-18 18:25, hora de Chile)
  */
-export const NUMERACION_CONTINUA_DESDE = new Date("2026-12-18T21:40:00Z");
+export const NUMERACION_CONTINUA_DESDE = new Date("2026-12-18T21:25:00Z");
 
 export function logisticaTitulo(direccion: Direccion, n: number): string {
   return `${n}. ${direccion === "vuelta" ? "Logística de Entrega en Muelle" : "Logística de Recepción en Bodega"}`;
