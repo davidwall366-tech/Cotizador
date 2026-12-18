@@ -36,6 +36,8 @@ const botQuoteSchema = z.object({
   clienteTelefono: z.string().trim().max(30).optional().default(""),
   direccion: z.enum(["ida", "vuelta"]).default("ida"),
   viajeN: z.string().trim().min(1, "Falta el N° de viaje").max(20),
+  zarpe: z.string().trim().max(80).optional().default(""),
+  plazoRecepcion: z.string().trim().max(120).optional().default(""),
   notas: z.string().trim().max(500).optional().default(""),
   items: z.array(itemSchema).min(1, "Falta la carga").max(10),
 });
@@ -125,6 +127,8 @@ export async function POST(req: Request) {
           fecha: new Date(hoyEnChile()),
           vendedor: "Bot WhatsApp",
           viajeN: input.viajeN,
+          zarpe: input.zarpe,
+          plazoRecepcion: input.plazoRecepcion,
           notas,
           estado: "pendiente",
           lineasJson: JSON.stringify(lineas),
