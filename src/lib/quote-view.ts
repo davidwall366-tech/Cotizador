@@ -10,6 +10,7 @@ import {
   incluyeForTipos,
   introForTipos,
   logisticaTitulo,
+  NUMERACION_CONTINUA_DESDE,
   plazoRecepcionLabel,
   tiposPresentesOf,
   tipoLabelOf,
@@ -81,6 +82,8 @@ export interface QuoteDocumentViewModel {
   incluye: string[];
   condiciones: Condicion[];
   logisticaTitulo: string;
+  numDeslinde: number;
+  numDatosRequeridos: number;
   esVuelta: boolean;
   soloVenta: boolean;
   plazoRecepcionLabel: string;
@@ -94,6 +97,7 @@ export function buildQuoteDocumentViewModel(quote: QuoteWithRelations): QuoteDoc
   const direccion = quote.direccion as Direccion;
   const items = itemsFromDb(quote);
   const tiposPresentes = tiposPresentesOf(items);
+  const continua = quote.createdAt >= NUMERACION_CONTINUA_DESDE;
 
   return {
     numero: quote.numero,
@@ -119,7 +123,9 @@ export function buildQuoteDocumentViewModel(quote: QuoteWithRelations): QuoteDoc
     abono: quote.abono,
     incluye: incluyeForTipos(tiposPresentes, direccion),
     condiciones: condicionesForTipos(tiposPresentes, quote.vigenciaDias),
-    logisticaTitulo: logisticaTitulo(direccion),
+    logisticaTitulo: logisticaTitulo(direccion, continua ? 6 : 7),
+    numDeslinde: continua ? 7 : 8,
+    numDatosRequeridos: continua ? 8 : 9,
     esVuelta: direccion === "vuelta",
     soloVenta: esSoloVenta(tiposPresentes),
     plazoRecepcionLabel: plazoRecepcionLabel(direccion),

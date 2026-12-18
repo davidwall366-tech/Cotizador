@@ -582,8 +582,15 @@ export function introForTipos(tiposPresentes: TipoItem[]): string {
     : "el servicio de transporte de su carga";
 }
 
-export function logisticaTitulo(direccion: Direccion): string {
-  return direccion === "vuelta" ? "7. Logística de Entrega en Muelle" : "7. Logística de Recepción en Bodega";
+/**
+ * Las cotizaciones creadas antes de esta fecha se numeraron 1–5, 7, 8, 9 (saltaban el 6).
+ * Se siguen mostrando así para no alterar lo que ya se envió; las nuevas van 1–8 seguidas.
+ * (2026-12-18 18:40, hora de Chile)
+ */
+export const NUMERACION_CONTINUA_DESDE = new Date("2026-12-18T21:40:00Z");
+
+export function logisticaTitulo(direccion: Direccion, n: number): string {
+  return `${n}. ${direccion === "vuelta" ? "Logística de Entrega en Muelle" : "Logística de Recepción en Bodega"}`;
 }
 
 export function plazoRecepcionLabel(direccion: Direccion): string {

@@ -236,7 +236,7 @@ export default function QuoteDocument({ vm }: { vm: QuoteDocumentViewModel }) {
         {!vm.soloVenta && (
         <div style={sectionStyle}>
           <div className="text-sm font-bold text-[#0e2a43] my-[22px] mb-2.5">
-            8. Deslinde de responsabilidad (SASIPA)
+            {vm.numDeslinde}. Deslinde de responsabilidad (SASIPA)
           </div>
           <p className="text-sm text-[#334155] leading-[1.7] m-0">
             Naviera GV no se hace responsable por eventuales daños causados durante las maniobras de
@@ -248,7 +248,7 @@ export default function QuoteDocument({ vm }: { vm: QuoteDocumentViewModel }) {
         {!vm.soloVenta && (
         <div style={sectionStyle}>
           <div className="text-sm font-bold text-[#0e2a43] my-[22px] mb-2.5">
-            9. Datos requeridos para formalizar el ingreso
+            {vm.numDatosRequeridos}. Datos requeridos para formalizar el ingreso
           </div>
           <div className="text-sm text-[#334155] leading-[1.9]">
             Nombre completo · RUT · Dirección · Teléfono · Correo electrónico
