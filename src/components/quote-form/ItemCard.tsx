@@ -214,6 +214,14 @@ export default function ItemCard({
               className={inputStyle}
             />
           </div>
+          <label className="flex items-center gap-1.5 text-xs text-[#64748b] cursor-pointer" style={{ gridColumn: "1 / -1" }}>
+            <input
+              type="checkbox"
+              checked={item.encargo}
+              onChange={(e) => onChange({ encargo: e.target.checked })}
+            />
+            Va en cajón o contenedor de encargos (+25%)
+          </label>
         </div>
       )}
 

@@ -13,6 +13,7 @@ export interface ItemState {
   cargaM3: string;
   cargaDesc: string;
   embalajeCosto: string;
+  encargo: boolean;
   cajonCantidad: string;
   cajonDesc: string;
   ventaPrecio: string;
@@ -27,6 +28,7 @@ export function blankItemState(tipo: TipoItem = "vehiculo"): ItemState {
     cargaM3: "",
     cargaDesc: "",
     embalajeCosto: "",
+    encargo: false,
     cajonCantidad: "1",
     cajonDesc: "",
     ventaPrecio: "",

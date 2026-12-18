@@ -32,6 +32,8 @@ export interface QuoteItemInput {
   cargaM3?: number;
   cargaDesc: string;
   embalajeCosto?: number;
+  /** carga_general only: goes in the shared "encargos" crate/container, +25%. */
+  encargo?: boolean;
   cajonCantidad?: number;
   cajonDesc: string;
   /** venta_contenedor only: closed amount for the whole item, in CLP. */
@@ -188,6 +190,9 @@ export function fmtDate(iso: string | Date | null | undefined): string {
   return y && m && d ? `${d}-${m}-${y}` : isoStr;
 }
 
+/** Carga general en el cajón o contenedor de encargos: se cobra el volumen más un 25%. */
+export const RECARGO_ENCARGOS = 0.25;
+
 export function maritimoRate(tipo: TipoItem, direccion: Direccion, tarifas: Tarifas): number {
   if (direccion === "vuelta") return tarifas.maritimoVuelta;
   return tipo === "vehiculo" ? tarifas.maritimoIdaVehiculo : tarifas.maritimoIdaOtros;
@@ -280,6 +285,13 @@ export function computeLineas(item: QuoteItemInput, direccion: Direccion, tarifa
         (desc ? ` — ${desc}` : ""),
       value: Math.round(m3 * rate),
     });
+    if (item.encargo) {
+      const base = rate + tarifas.seguroCargaPorM3;
+      lineas.push({
+        label: `Recargo cajón de encargos (25% de ${m3} m³ × ${fmtRate(base)}/m³)`,
+        value: Math.round(m3 * base * RECARGO_ENCARGOS),
+      });
+    }
     const embalajeCosto = Number(item.embalajeCosto) || 0;
     if (embalajeCosto > 0) {
       lineas.push({ label: "Embalaje (costo aproximado)", value: Math.round(embalajeCosto) });

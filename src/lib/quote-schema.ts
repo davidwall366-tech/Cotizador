@@ -22,6 +22,7 @@ const itemSchema = z.object({
   cargaM3: z.coerce.number().min(0).optional(),
   cargaDesc: z.string().optional().default(""),
   embalajeCosto: z.coerce.number().min(0).optional(),
+  encargo: z.boolean().optional(),
   cajonCantidad: z.coerce.number().min(1).optional(),
   cajonDesc: z.string().optional().default(""),
   ventaPrecio: z.coerce.number().min(0).optional(),

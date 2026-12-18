@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { computeQuoteTotals, itemValid, maritimoRate, mkItem, type QuoteItemInput } from "@/lib/pricing";
+import { computeQuoteTotals, itemValid, mkItem, type QuoteItemInput } from "@/lib/pricing";
 import { getTarifas } from "@/lib/tarifas";
 import { autoExportQuoteToDropbox } from "@/app/actions/integrations";
 import { isGmailConfigured } from "@/lib/gmail";
@@ -19,8 +19,6 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const MAX_M3 = 50;
-// Carga general que va en el cajón o contenedor de encargos: se cobra el volumen más un 25%.
-const RECARGO_ENCARGOS = 0.25;
 const CAJON_M3 = { cajon266: 2.66, cajon173: 1.73, cajon231: 2.31, cajon277: 2.77 } as const;
 
 const itemSchema = z.object({
@@ -78,15 +76,13 @@ export async function POST(req: Request) {
   }
   const input = parsed.data;
 
-  const tarifas = await getTarifas();
-  // Recargo de encargos: 25% de (m³ × tarifa por m³, seguro incluido). Queda como línea de embalaje.
-  const tarifaM3 = maritimoRate("carga_general", input.direccion, tarifas) + tarifas.seguroCargaPorM3;
+  // encargo = true marca la casilla «Va en cajón o contenedor de encargos (+25%)».
   const items: QuoteItemInput[] = input.items.map((it) =>
     it.tipo === "carga_general"
       ? mkItem("carga_general", {
           cargaM3: it.m3,
-          cargaDesc: it.encargo ? [it.descripcion, "va en cajón de encargos (+25%)"].filter(Boolean).join(" — ") : it.descripcion,
-          embalajeCosto: it.encargo ? Math.round((it.m3 ?? 0) * tarifaM3 * RECARGO_ENCARGOS) : undefined,
+          cargaDesc: it.descripcion,
+          encargo: it.encargo,
           vehiculos: undefined,
         })
       : mkItem(it.tipo, { cajonCantidad: it.cantidad ?? 1, cajonDesc: it.descripcion, vehiculos: undefined }),
@@ -105,6 +101,7 @@ export async function POST(req: Request) {
     );
   }
 
+  const tarifas = await getTarifas();
   const { lineas, total, abono } = computeQuoteTotals(items, input.direccion, tarifas, 0, 0);
 
   const notas = ["Cotización creada y enviada por el bot de WhatsApp.", input.notas]
@@ -139,7 +136,7 @@ export async function POST(req: Request) {
               tipo: it.tipo,
               cargaM3: it.cargaM3,
               cargaDesc: it.cargaDesc,
-              embalajeCosto: it.embalajeCosto,
+              encargo: it.encargo === true,
               cajonCantidad: it.cajonCantidad ?? 1,
               cajonDesc: it.cajonDesc,
             })),

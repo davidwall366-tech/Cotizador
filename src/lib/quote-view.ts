@@ -29,6 +29,7 @@ export function itemsFromDb(quote: QuoteWithRelations): QuoteItemInput[] {
       cargaM3: it.cargaM3 ?? undefined,
       cargaDesc: it.cargaDesc,
       embalajeCosto: it.embalajeCosto ?? undefined,
+      encargo: it.encargo,
       cajonCantidad: it.cajonCantidad,
       cajonDesc: it.cajonDesc,
       ventaPrecio: it.ventaPrecio,

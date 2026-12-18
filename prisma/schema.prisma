@@ -135,6 +135,8 @@ model QuoteItem {
   cargaM3       Float?
   cargaDesc     String @default("")
   embalajeCosto Float?
+  // Va en el cajón o contenedor de encargos: +25% sobre m³ × tarifa (seguro incluido).
+  encargo       Boolean @default(false)
 
   // cajon266 / cajon173 / cajon231 / contenedor10
   cajonCantidad Int    @default(1)
