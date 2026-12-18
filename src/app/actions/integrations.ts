@@ -9,10 +9,9 @@ import {
   sendApprovalEmail,
   sendApprovalNoDepositEmail,
   sendClosedEmail,
-  sendQuoteEmail,
 } from "@/lib/gmail";
 import { ccAdminsAndCreator } from "@/lib/notify-cc";
-import { parseEmailList } from "@/lib/email-utils";
+import { emailQuoteToClient } from "@/lib/send-quote";
 
 export async function getIntegrationStatus() {
   return { dropbox: isDropboxConfigured(), gmail: isGmailConfigured() };
@@ -40,34 +39,7 @@ export async function autoExportQuoteToDropbox(quoteId: string): Promise<void> {
 export async function sendQuoteByEmail(quoteId: string): Promise<void> {
   const session = await auth();
   if (!session?.user) throw new Error("No autenticado.");
-
-  const quote = await prisma.quote.findUnique({
-    where: { id: quoteId },
-    include: { createdBy: true },
-  });
-  if (!quote) throw new Error("Cotización no encontrada.");
-
-  const pdf = await renderQuotePdf(quoteId);
-
-  // The client's own address is always first `to`; any additional addresses
-  // entered are always appended too.
-  const extraTo = parseEmailList(quote.correosAdicionales).filter((e) => e !== quote.correo);
-  const toList = [quote.correo, ...extraTo];
-  const to = toList.join(", ");
-
-  // Always cc whoever created the quote (so they keep a record of what was
-  // sent) and every active administrator — no opt-in checkbox needed. Never
-  // cc an address that's already a `to` recipient.
-  const cc = (await ccAdminsAndCreator(quote)).filter((e) => !toList.includes(e));
-
-  await sendQuoteEmail({
-    to,
-    cc,
-    numero: quote.numero,
-    cliente: quote.cliente,
-    vendedor: quote.vendedor || "Naviera GV",
-    pdf,
-  });
+  await emailQuoteToClient(quoteId);
 }
 
 /**

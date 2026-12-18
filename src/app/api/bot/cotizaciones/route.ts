@@ -7,13 +7,16 @@ import { prisma } from "@/lib/prisma";
 import { computeQuoteTotals, itemValid, mkItem, type QuoteItemInput } from "@/lib/pricing";
 import { getTarifas } from "@/lib/tarifas";
 import { autoExportQuoteToDropbox } from "@/app/actions/integrations";
+import { isGmailConfigured } from "@/lib/gmail";
+import { emailQuoteToClient } from "@/lib/send-quote";
 
 // Entrada privada para el bot de WhatsApp (proyecto bot-whatsapp-naviera-gv).
-// Crea la cotización como BORRADOR: queda «pendiente» y NO se envía al cliente.
-// Carolina la revisa en el cotizador y la envía con «Enviar por correo al cliente».
+// Crea la cotización («pendiente») y la envía por correo al cliente, con copia a los
+// administradores, igual que el botón «Enviar por correo al cliente» del cotizador.
 // Solo acepta lo que el bot puede cotizar por WhatsApp: carga general y cajones, hasta 50 m³.
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const MAX_M3 = 50;
 const CAJON_M3 = { cajon266: 2.66, cajon173: 1.73, cajon231: 2.31, cajon277: 2.77 } as const;
@@ -94,7 +97,7 @@ export async function POST(req: Request) {
   const tarifas = await getTarifas();
   const { lineas, total, abono } = computeQuoteTotals(items, input.direccion, tarifas, 0, 0);
 
-  const notas = ["Borrador creado por el bot de WhatsApp: revisar antes de enviar al cliente.", input.notas]
+  const notas = ["Cotización creada y enviada por el bot de WhatsApp.", input.notas]
     .filter(Boolean)
     .join("\n");
 
@@ -134,7 +137,17 @@ export async function POST(req: Request) {
       });
       revalidatePath("/cotizaciones");
       after(() => autoExportQuoteToDropbox(quote.id));
-      return NextResponse.json({ id: quote.id, numero, total, abono, m3: Math.round(m3Total * 100) / 100 });
+      // Si el correo falla, la cotización igual queda guardada y el bot avisa a Carolina.
+      let enviada = false;
+      if (isGmailConfigured()) {
+        try {
+          await emailQuoteToClient(quote.id);
+          enviada = true;
+        } catch (err) {
+          console.error("[bot] no se pudo enviar la cotización", numero, err);
+        }
+      }
+      return NextResponse.json({ id: quote.id, numero, total, abono, enviada, m3: Math.round(m3Total * 100) / 100 });
     } catch (err) {
       const repetido = err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
       if (!repetido) throw err;
