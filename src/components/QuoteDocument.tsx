@@ -7,6 +7,31 @@ import type { QuoteDocumentViewModel } from "@/lib/quote-view";
 // the bottom of one page with its content starting on the next.
 const sectionStyle = { breakInside: "avoid", pageBreakInside: "avoid" } as const;
 
+/**
+ * "Valparaíso → Rapa Nui" con la flecha dibujada en vez del carácter «→»: la
+ * tipografía del documento no lo trae y el Chromium del servidor no tiene otra
+ * fuente de respaldo, así que en el PDF salía un símbolo raro.
+ */
+function Ruta({ texto }: { texto: string }) {
+  const [origen, destino] = texto.split(" → ");
+  return (
+    <>
+      {origen}{" "}
+      <svg
+        width="14"
+        height="10"
+        viewBox="0 0 14 10"
+        role="img"
+        aria-label="a"
+        style={{ display: "inline-block", verticalAlign: "baseline" }}
+      >
+        <path d="M1 5h11M8.5 1.5 12 5 8.5 8.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      </svg>{" "}
+      {destino}
+    </>
+  );
+}
+
 export default function QuoteDocument({ vm }: { vm: QuoteDocumentViewModel }) {
   return (
     <div className="w-full max-w-[760px] bg-white rounded-[10px] shadow-[0_1px_3px_rgba(15,35,55,0.08)] overflow-hidden">
@@ -70,7 +95,7 @@ export default function QuoteDocument({ vm }: { vm: QuoteDocumentViewModel }) {
           <div className="text-sm text-[#334155] leading-[1.9]">
             {!vm.soloVenta && (
               <>
-                Ruta: {vm.direccionLabel}
+                Ruta: <Ruta texto={vm.direccionLabel} />
                 <br />
                 Zarpe estimado: {vm.zarpe}
                 <br />
